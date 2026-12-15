@@ -19,19 +19,18 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 load_dotenv(_PROJECT_ROOT / ".env")
 
 # side-effect imports — 每個模組在匯入時向 mcp 實例註冊工具
-import mcp_buy123_vendor.tools.abnormal_order_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.auth_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.bundle_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.channel_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.common_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.inventory_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.permission_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.product_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.return_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.shipment_tools  # noqa: E402,F401
-import mcp_buy123_vendor.tools.vendor_tools  # noqa: E402,F401
-
-from mcp_buy123_vendor.app import mcp  # noqa: E402
+import mcp_buy123_vendor.tools.abnormal_order_tools
+import mcp_buy123_vendor.tools.auth_tools
+import mcp_buy123_vendor.tools.bundle_tools
+import mcp_buy123_vendor.tools.channel_tools
+import mcp_buy123_vendor.tools.common_tools
+import mcp_buy123_vendor.tools.inventory_tools
+import mcp_buy123_vendor.tools.permission_tools
+import mcp_buy123_vendor.tools.product_tools
+import mcp_buy123_vendor.tools.return_tools
+import mcp_buy123_vendor.tools.shipment_tools
+import mcp_buy123_vendor.tools.vendor_tools  # noqa: F401
+from mcp_buy123_vendor.app import mcp
 
 
 def main() -> None:

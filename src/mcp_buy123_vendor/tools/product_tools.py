@@ -6,13 +6,11 @@ Naming:
   - commodity categories → /v1/vendors/commodities/*
 """
 
-from typing import List, Optional
 
 from pydantic import Field
 
 from mcp_buy123_vendor.app import mcp
 from mcp_buy123_vendor.connectors.rest_client import api_get
-
 
 # -------------------------------------------------------------------------
 # Items
@@ -20,11 +18,11 @@ from mcp_buy123_vendor.connectors.rest_client import api_get
 
 @mcp.tool()
 def list_item_selection(
-    keyword: Optional[str] = Field(
+    keyword: str | None = Field(
         default=None, description="關鍵字 (商品名稱 / 廠商商品 SKU)"
     ),
-    is_gift: Optional[bool] = Field(default=None, description="是否為贈品"),
-    item_ids: Optional[str] = Field(
+    is_gift: bool | None = Field(default=None, description="是否為贈品"),
+    item_ids: str | None = Field(
         default=None, description="商品 ID 列表 (逗號分隔)"
     ),
 ) -> dict:
@@ -40,16 +38,16 @@ def list_item_selection(
 def list_items(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     limit: int = Field(default=20, description="每頁筆數"),
-    sort: Optional[str] = Field(default=None, description="排序欄位"),
-    order: Optional[str] = Field(default=None, description="排序方式"),
-    keyword: Optional[str] = Field(
+    sort: str | None = Field(default=None, description="排序欄位"),
+    order: str | None = Field(default=None, description="排序方式"),
+    keyword: str | None = Field(
         default=None, description="關鍵字 (商品名稱 / 廠商商品 SKU)"
     ),
-    item_status: Optional[str] = Field(default=None, description="商品狀態"),
-    upc: Optional[str] = Field(
+    item_status: str | None = Field(default=None, description="商品狀態"),
+    upc: str | None = Field(
         default=None, description="Universal Product Code (UPC)"
     ),
-    is_gift: Optional[bool] = Field(default=None, description="是否為贈品"),
+    is_gift: bool | None = Field(default=None, description="是否為贈品"),
 ) -> dict:
     """取得商品列表 (GET /v1/items)."""
     params: dict = {"page": page, "limit": limit}
@@ -79,8 +77,8 @@ def list_item_history(
     id: str = Field(description="商品 ID"),
     page: int = Field(default=1, description="頁碼 (1-based)"),
     limit: int = Field(default=20, description="每頁筆數"),
-    sort_field: Optional[str] = Field(default=None, description="排序欄位"),
-    sort_order: Optional[str] = Field(default=None, description="排序方式"),
+    sort_field: str | None = Field(default=None, description="排序欄位"),
+    sort_order: str | None = Field(default=None, description="排序方式"),
 ) -> dict:
     """取得商品歷史紀錄 (GET /v1/items/{id}/history)."""
     params: dict = {"page": page, "limit": limit}
@@ -95,8 +93,8 @@ def list_item_options(
     id: str = Field(description="商品 ID"),
     page: int = Field(default=1, description="頁碼 (1-based)"),
     limit: int = Field(default=20, description="每頁筆數"),
-    sort_field: Optional[str] = Field(default=None, description="排序欄位"),
-    sort_order: Optional[str] = Field(default=None, description="排序方式"),
+    sort_field: str | None = Field(default=None, description="排序欄位"),
+    sort_order: str | None = Field(default=None, description="排序方式"),
 ) -> dict:
     """取得商品選項列表 (GET /v1/items/{id}/options)."""
     params: dict = {"page": page, "limit": limit}
@@ -109,7 +107,7 @@ def list_item_options(
 @mcp.tool()
 def list_item_options_selection(
     id: str = Field(description="商品 ID"),
-    keyword: Optional[str] = Field(
+    keyword: str | None = Field(
         default=None, description="關鍵字 (商品名稱 / 廠商商品 SKU)"
     ),
 ) -> dict:
@@ -130,13 +128,13 @@ def list_item_options_selection(
 def list_products(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     limit: int = Field(default=20, description="每頁筆數"),
-    sort: Optional[str] = Field(default=None, description="排序欄位"),
-    order: Optional[str] = Field(default=None, description="排序方式"),
-    display_name: Optional[str] = Field(default=None, description="搜尋商品名稱"),
-    vendor_sku: Optional[str] = Field(default=None, description="廠商商品 SKU"),
-    status: Optional[str] = Field(default=None, description="商品狀態"),
-    category_id: Optional[str] = Field(default=None, description="商品分類 ID"),
-    product_id: Optional[str] = Field(default=None, description="商品 ID"),
+    sort: str | None = Field(default=None, description="排序欄位"),
+    order: str | None = Field(default=None, description="排序方式"),
+    display_name: str | None = Field(default=None, description="搜尋商品名稱"),
+    vendor_sku: str | None = Field(default=None, description="廠商商品 SKU"),
+    status: str | None = Field(default=None, description="商品狀態"),
+    category_id: str | None = Field(default=None, description="商品分類 ID"),
+    product_id: str | None = Field(default=None, description="商品 ID"),
 ) -> dict:
     """取得商品列表 (GET /v1/products)."""
     params: dict = {"page": page, "limit": limit}
@@ -157,7 +155,7 @@ def list_products(
 @mcp.tool()
 def get_product(
     product_id: str = Field(description="商品 ID"),
-    version: Optional[int] = Field(default=None, description="版本號"),
+    version: int | None = Field(default=None, description="版本號"),
 ) -> dict:
     """取得商品 (GET /v1/products/{product_id})."""
     params = {}
@@ -174,8 +172,8 @@ def list_product_annotation_logs(
     product_version: int = Field(description="商品版本 (required)"),
     page: int = Field(default=1, description="頁碼 (1-based)"),
     limit: int = Field(default=20, description="每頁筆數"),
-    sort: Optional[str] = Field(default=None, description="排序欄位"),
-    order: Optional[str] = Field(default=None, description="排序方式"),
+    sort: str | None = Field(default=None, description="排序欄位"),
+    order: str | None = Field(default=None, description="排序方式"),
 ) -> dict:
     """取得商品註解紀錄列表 (GET /v1/products/{product_id}/annotation-logs)."""
     params: dict = {
@@ -197,8 +195,8 @@ def list_product_annotation_logs(
 def list_product_bundle_prices(
     product_id: str = Field(description="商品 ID"),
     channel_id: int = Field(description="渠道 ID (required)"),
-    product_version: Optional[int] = Field(default=None, description="商品版本"),
-    bundle_pricing_ids: Optional[List[str]] = Field(
+    product_version: int | None = Field(default=None, description="商品版本"),
+    bundle_pricing_ids: list[str] | None = Field(  # noqa: B008 -- pydantic Field is the MCP parameter-schema idiom
         default=None, description="方案定價 ID 列表"
     ),
 ) -> dict:
@@ -218,7 +216,7 @@ def list_product_bundle_prices(
 @mcp.tool()
 def list_product_bundles(
     product_id: str = Field(description="商品 ID"),
-    product_version: Optional[int] = Field(default=None, description="商品版本"),
+    product_version: int | None = Field(default=None, description="商品版本"),
 ) -> dict:
     """取得商品方案列表 (GET /v1/products/{product_id}/bundles)."""
     params = {}
@@ -245,9 +243,9 @@ def list_product_versions(
 
 @mcp.tool()
 def list_commodity_categories(
-    layer: Optional[int] = Field(default=None, description="層級"),
-    parent_id: Optional[str] = Field(default=None, description="父類別 ID"),
-    limit: Optional[int] = Field(default=None, description="查詢數量"),
+    layer: int | None = Field(default=None, description="層級"),
+    parent_id: str | None = Field(default=None, description="父類別 ID"),
+    limit: int | None = Field(default=None, description="查詢數量"),
 ) -> dict:
     """取得商品類別選單 (GET /v1/vendors/commodities/categories)."""
     params = {}

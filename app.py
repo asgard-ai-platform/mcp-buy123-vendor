@@ -5,7 +5,6 @@
 """
 
 import _src_bootstrap  # noqa: F401 — 確保 src/ 在 sys.path 上
-
-from mcp_buy123_vendor.app import mcp  # noqa: F401 — 重新匯出
+from mcp_buy123_vendor.app import mcp
 
 __all__ = ["mcp"]

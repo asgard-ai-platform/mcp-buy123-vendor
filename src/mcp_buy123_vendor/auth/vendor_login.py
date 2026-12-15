@@ -103,7 +103,7 @@ def _persist_env(access_token: str, refresh_token: str | None) -> None:
         from pathlib import Path
 
         from dotenv import set_key
-    except Exception:
+    except Exception:  # noqa: BLE001 -- optional dotenv persistence; skip on any import failure
         return
     try:
         # .env co-located with the project root (two levels above src/mcp_buy123_vendor/auth/).
@@ -116,7 +116,7 @@ def _persist_env(access_token: str, refresh_token: str | None) -> None:
         os.environ[ACCESS_TOKEN_VAR] = access_token
         if refresh_token:
             os.environ[REFRESH_TOKEN_VAR] = refresh_token
-    except Exception:
+    except Exception:  # noqa: BLE001,S110 -- persistence is best-effort and must never break login
         pass
 
 

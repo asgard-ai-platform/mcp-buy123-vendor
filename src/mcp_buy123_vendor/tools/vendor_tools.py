@@ -1,12 +1,10 @@
 """Tools for vendor management + vendor user management (供應商 / 供應商使用者)."""
 
-from typing import Optional
 
 from pydantic import Field
 
 from mcp_buy123_vendor.app import mcp
 from mcp_buy123_vendor.connectors.rest_client import api_get
-
 
 # -------------------------------------------------------------------------
 # Vendor info
@@ -65,7 +63,7 @@ def list_vendor_store_pickup_return_dc() -> dict:
 
 @mcp.tool()
 def list_vendor_store_pickup_return_mode(
-    store_type: Optional[str] = Field(
+    store_type: str | None = Field(
         default=None, description="超商取貨類型 (可選): 711 / fme"
     ),
 ) -> dict:
@@ -104,9 +102,9 @@ def get_vendor_store_pickup(
 def list_vendor_users(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     limit: int = Field(default=20, description="每頁筆數"),
-    name: Optional[str] = Field(default=None, description="使用者名稱 (模糊搜尋)"),
-    sort: Optional[str] = Field(default=None, description="排序欄位"),
-    order: Optional[str] = Field(default=None, description="排序方式 (asc / desc)"),
+    name: str | None = Field(default=None, description="使用者名稱 (模糊搜尋)"),
+    sort: str | None = Field(default=None, description="排序欄位"),
+    order: str | None = Field(default=None, description="排序方式 (asc / desc)"),
 ) -> dict:
     """取得廠商使用者列表 (GET /v1/vendors/users)."""
     params: dict = {"page": page, "limit": limit}

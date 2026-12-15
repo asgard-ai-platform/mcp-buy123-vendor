@@ -37,9 +37,12 @@ def _find_assign_value(tree: ast.Module, target_name: str) -> ast.expr | None:
             for tgt in node.targets:
                 if isinstance(tgt, ast.Name) and tgt.id == target_name:
                     return node.value
-        if isinstance(node, ast.AnnAssign):
-            if isinstance(node.target, ast.Name) and node.target.id == target_name:
-                return node.value
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == target_name
+        ):
+            return node.value
     return None
 
 
@@ -47,11 +50,10 @@ def _find_call_in_function(tree: ast.Module, func_name: str) -> list[ast.Call]:
     """在模組中找到名為 func_name 的函式定義，回傳其內所有 Call 節點。"""
     calls: list[ast.Call] = []
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if node.name == func_name:
-                for child in ast.walk(node):
-                    if isinstance(child, ast.Call):
-                        calls.append(child)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_name:
+            for child in ast.walk(node):
+                if isinstance(child, ast.Call):
+                    calls.append(child)
     return calls
 
 
@@ -126,10 +128,9 @@ class TestMcpServerMain:
                     has_path_setup = True
                     break
             # 方式二：import _src_bootstrap
-            if isinstance(node, ast.Import):
-                if any(alias.name == "_src_bootstrap" for alias in node.names):
-                    has_path_setup = True
-                    break
+            if isinstance(node, ast.Import) and any(alias.name == "_src_bootstrap" for alias in node.names):
+                has_path_setup = True
+                break
         assert has_path_setup, (
             "mcp_server.py 應在匯入 mcp_buy123_vendor 前設定 sys.path（"
             "透過 sys.path.insert 或 import _src_bootstrap）"
@@ -164,9 +165,7 @@ class TestSrcServerCanonical:
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):
                 func = node.func
-                if isinstance(func, ast.Name) and func.id == "load_dotenv":
-                    load_dotenv_calls.append(node)
-                elif isinstance(func, ast.Attribute) and func.attr == "load_dotenv":
+                if isinstance(func, ast.Name) and func.id == "load_dotenv" or isinstance(func, ast.Attribute) and func.attr == "load_dotenv":
                     load_dotenv_calls.append(node)
 
         assert load_dotenv_calls, "src/mcp_buy123_vendor/server.py 應有 load_dotenv() 呼叫"
@@ -265,13 +264,12 @@ class TestVendorLoginPersistEnvPath:
 
         env_path_assign: ast.expr | None = None
         for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if node.name == "_persist_env":
-                    for child in ast.walk(node):
-                        if isinstance(child, ast.Assign):
-                            for tgt in child.targets:
-                                if isinstance(tgt, ast.Name) and tgt.id == "env_path":
-                                    env_path_assign = child.value
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "_persist_env":
+                for child in ast.walk(node):
+                    if isinstance(child, ast.Assign):
+                        for tgt in child.targets:
+                            if isinstance(tgt, ast.Name) and tgt.id == "env_path":
+                                env_path_assign = child.value
 
         assert env_path_assign is not None, (
             "_persist_env() 應有 env_path = ... 賦值陳述式"

@@ -1,6 +1,5 @@
 """Tools for vendor channel (渠道) and channel-product queries."""
 
-from typing import Optional
 
 from pydantic import Field
 
@@ -12,10 +11,10 @@ from mcp_buy123_vendor.connectors.rest_client import api_get
 def list_channels(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     size: int = Field(default=20, description="每頁數量"),
-    sort_field: Optional[str] = Field(default=None, description="排序欄位"),
-    sort_order: Optional[str] = Field(default=None, description="排序方向 (asc / desc)"),
-    status: Optional[str] = Field(default=None, description="狀態"),
-    business_type: Optional[str] = Field(default=None, description="業務類型 (B2B / B2C)"),
+    sort_field: str | None = Field(default=None, description="排序欄位"),
+    sort_order: str | None = Field(default=None, description="排序方向 (asc / desc)"),
+    status: str | None = Field(default=None, description="狀態"),
+    business_type: str | None = Field(default=None, description="業務類型 (B2B / B2C)"),
 ) -> dict:
     """渠道列表 (GET /v1/channels)."""
     params: dict = {"page": page, "size": size}
@@ -34,12 +33,12 @@ def list_channels(
 def list_channel_products(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     size: int = Field(default=20, description="每頁數量"),
-    sort_field: Optional[str] = Field(default=None, description="排序欄位"),
-    sort_order: Optional[str] = Field(default=None, description="排序方向 (asc / desc)"),
-    channel_id: Optional[int] = Field(default=None, description="渠道 ID"),
-    keyword: Optional[str] = Field(default=None, description="關鍵字 (名稱等)"),
-    channel_product_status: Optional[str] = Field(default=None, description="渠道商品狀態"),
-    inventory_status: Optional[str] = Field(default=None, description="庫存狀態"),
+    sort_field: str | None = Field(default=None, description="排序欄位"),
+    sort_order: str | None = Field(default=None, description="排序方向 (asc / desc)"),
+    channel_id: int | None = Field(default=None, description="渠道 ID"),
+    keyword: str | None = Field(default=None, description="關鍵字 (名稱等)"),
+    channel_product_status: str | None = Field(default=None, description="渠道商品狀態"),
+    inventory_status: str | None = Field(default=None, description="庫存狀態"),
 ) -> dict:
     """渠道商品列表 (GET /v1/channel-products)."""
     params: dict = {"page": page, "size": size}

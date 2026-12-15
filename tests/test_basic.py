@@ -15,7 +15,6 @@ import requests
 # 確保 src/ 在 sys.path 中，讓 mcp_buy123_vendor.* 可解析
 import _src_bootstrap  # noqa: F401
 
-
 # ---------------------------------------------------------------------------
 # 輔助：重置 vendor_login 模組內的 in-process token 快取
 # ---------------------------------------------------------------------------
@@ -24,7 +23,7 @@ def _reset_vendor_login_cache() -> None:
     """將 mcp_buy123_vendor.auth.vendor_login 的 _cache 重置為初始狀態，確保測試間互不干擾。"""
     vl = importlib.import_module("mcp_buy123_vendor.auth.vendor_login")
     auth_pkg = importlib.import_module("mcp_buy123_vendor.auth")
-    setattr(auth_pkg, "vendor_login", vl)
+    auth_pkg.vendor_login = vl
 
     with vl._lock:
         vl._cache["access_token"] = None
@@ -81,13 +80,13 @@ class TestRestClientErrorHandling:
 
     def test_rest_client_has_service_api_error(self) -> None:
         """mcp_buy123_vendor.connectors.rest_client 應匯出 ServiceAPIError 例外類別。"""
-        from mcp_buy123_vendor.connectors.rest_client import ServiceAPIError  # noqa: PLC0415
+        from mcp_buy123_vendor.connectors.rest_client import ServiceAPIError
 
         assert issubclass(ServiceAPIError, Exception)
 
     def test_service_api_error_attributes(self) -> None:
         """ServiceAPIError 應正確儲存 status_code、message、endpoint。"""
-        from mcp_buy123_vendor.connectors.rest_client import ServiceAPIError  # noqa: PLC0415
+        from mcp_buy123_vendor.connectors.rest_client import ServiceAPIError
 
         err = ServiceAPIError(status_code=404, message="not found", endpoint="items")
         assert err.status_code == 404
@@ -98,7 +97,10 @@ class TestRestClientErrorHandling:
 
     def test_api_request_raises_on_4xx(self) -> None:
         """api_request 在收到 4xx 回應時應拋出 ServiceAPIError。"""
-        from mcp_buy123_vendor.connectors.rest_client import ServiceAPIError, api_request  # noqa: PLC0415
+        from mcp_buy123_vendor.connectors.rest_client import (
+            ServiceAPIError,
+            api_request,
+        )
 
         mock_response = MagicMock()
         mock_response.status_code = 422
@@ -109,15 +111,15 @@ class TestRestClientErrorHandling:
             patch("requests.request", return_value=mock_response),
             patch("mcp_buy123_vendor.connectors.rest_client.get_headers", return_value={"Content-Type": "application/json"}),
             patch("mcp_buy123_vendor.connectors.rest_client.get_url", return_value="https://example.com/test"),
+            pytest.raises(ServiceAPIError) as exc_info,
         ):
-            with pytest.raises(ServiceAPIError) as exc_info:
-                api_request("GET", "items", require_auth=False)
+            api_request("GET", "items", require_auth=False)
 
         assert exc_info.value.status_code == 422
 
     def test_api_request_returns_json_on_success(self) -> None:
         """api_request 在 2xx 回應時應回傳 response.json() 的結果。"""
-        from mcp_buy123_vendor.connectors.rest_client import api_request  # noqa: PLC0415
+        from mcp_buy123_vendor.connectors.rest_client import api_request
 
         expected_payload: dict[str, Any] = {"items": [{"id": 1}], "total": 1}
         mock_response = MagicMock()
@@ -135,7 +137,10 @@ class TestRestClientErrorHandling:
 
     def test_api_request_retries_on_connection_error(self) -> None:
         """api_request 在 ConnectionError 時應重試，耗盡後拋出 ServiceAPIError。"""
-        from mcp_buy123_vendor.connectors.rest_client import ServiceAPIError, api_request  # noqa: PLC0415
+        from mcp_buy123_vendor.connectors.rest_client import (
+            ServiceAPIError,
+            api_request,
+        )
 
         sleep_calls: list[float] = []
 
@@ -147,9 +152,9 @@ class TestRestClientErrorHandling:
             patch("mcp_buy123_vendor.connectors.rest_client.get_headers", return_value={}),
             patch("mcp_buy123_vendor.connectors.rest_client.get_url", return_value="https://example.com/test"),
             patch("time.sleep", side_effect=lambda s: sleep_calls.append(s)),
+            pytest.raises(ServiceAPIError) as exc_info,
         ):
-            with pytest.raises(ServiceAPIError) as exc_info:
-                api_request("GET", "items", require_auth=False, retries=3)
+            api_request("GET", "items", require_auth=False, retries=3)
 
         # 3 次嘗試 → 前兩次 sleep，最後一次直接拋出
         assert len(sleep_calls) == 2
@@ -158,7 +163,10 @@ class TestRestClientErrorHandling:
 
     def test_api_request_retries_on_timeout(self) -> None:
         """api_request 在 Timeout 時應重試，耗盡後拋出 ServiceAPIError。"""
-        from mcp_buy123_vendor.connectors.rest_client import ServiceAPIError, api_request  # noqa: PLC0415
+        from mcp_buy123_vendor.connectors.rest_client import (
+            ServiceAPIError,
+            api_request,
+        )
 
         with (
             patch(
@@ -168,15 +176,18 @@ class TestRestClientErrorHandling:
             patch("mcp_buy123_vendor.connectors.rest_client.get_headers", return_value={}),
             patch("mcp_buy123_vendor.connectors.rest_client.get_url", return_value="https://example.com/test"),
             patch("time.sleep"),
+            pytest.raises(ServiceAPIError) as exc_info,
         ):
-            with pytest.raises(ServiceAPIError) as exc_info:
-                api_request("GET", "items", require_auth=False, retries=2)
+            api_request("GET", "items", require_auth=False, retries=2)
 
         assert exc_info.value.status_code == 0
 
     def test_api_request_exponential_backoff_values(self) -> None:
         """重試等待時間應符合指數退避：2^0=1, 2^1=2。"""
-        from mcp_buy123_vendor.connectors.rest_client import ServiceAPIError, api_request  # noqa: PLC0415
+        from mcp_buy123_vendor.connectors.rest_client import (
+            ServiceAPIError,
+            api_request,
+        )
 
         sleep_calls: list[float] = []
 
@@ -188,9 +199,9 @@ class TestRestClientErrorHandling:
             patch("mcp_buy123_vendor.connectors.rest_client.get_headers", return_value={}),
             patch("mcp_buy123_vendor.connectors.rest_client.get_url", return_value="https://example.com/test"),
             patch("time.sleep", side_effect=lambda s: sleep_calls.append(s)),
+            pytest.raises(ServiceAPIError),
         ):
-            with pytest.raises(ServiceAPIError):
-                api_request("GET", "items", require_auth=False, retries=3)
+            api_request("GET", "items", require_auth=False, retries=3)
 
         assert sleep_calls == [1, 2]  # 2^0, 2^1
 
@@ -200,7 +211,7 @@ class TestRestClientErrorHandling:
         2. 重新呼叫 get_headers 取得新 token（header 刷新合約）
         3. 重試請求並以新 token 發出第二次請求
         """
-        from mcp_buy123_vendor.connectors.rest_client import api_request  # noqa: PLC0415
+        from mcp_buy123_vendor.connectors.rest_client import api_request
 
         resp_401 = MagicMock()
         resp_401.status_code = 401
@@ -305,21 +316,24 @@ class TestAuthTokenState:
 
     def test_is_authenticated_false_when_no_token(self) -> None:
         """無 token 時 is_authenticated() 應回傳 False。"""
-        from mcp_buy123_vendor.auth.vendor_login import is_authenticated  # noqa: PLC0415
+        from mcp_buy123_vendor.auth.vendor_login import is_authenticated
 
         os.environ.pop("VENDOR_ACCESS_TOKEN", None)
         assert is_authenticated() is False
 
     def test_is_authenticated_true_when_env_token_set(self) -> None:
         """設定 VENDOR_ACCESS_TOKEN 環境變數後 is_authenticated() 應回傳 True。"""
-        from mcp_buy123_vendor.auth.vendor_login import is_authenticated  # noqa: PLC0415
+        from mcp_buy123_vendor.auth.vendor_login import is_authenticated
 
         os.environ["VENDOR_ACCESS_TOKEN"] = "test-token-abc"
         assert is_authenticated() is True
 
     def test_set_tokens_from_login_updates_cache(self) -> None:
         """set_tokens_from_login 應更新快取並使 is_authenticated() 回傳 True。"""
-        from mcp_buy123_vendor.auth.vendor_login import is_authenticated, set_tokens_from_login  # noqa: PLC0415
+        from mcp_buy123_vendor.auth.vendor_login import (
+            is_authenticated,
+            set_tokens_from_login,
+        )
 
         assert is_authenticated() is False
         set_tokens_from_login("new-access-token", "new-refresh-token")
@@ -327,7 +341,10 @@ class TestAuthTokenState:
 
     def test_get_auth_headers_raises_when_no_token(self) -> None:
         """無 token 時 get_auth_headers() 應拋出 VendorAuthError。"""
-        from mcp_buy123_vendor.auth.vendor_login import VendorAuthError, get_auth_headers  # noqa: PLC0415
+        from mcp_buy123_vendor.auth.vendor_login import (
+            VendorAuthError,
+            get_auth_headers,
+        )
 
         os.environ.pop("VENDOR_ACCESS_TOKEN", None)
         with pytest.raises(VendorAuthError):
@@ -335,7 +352,10 @@ class TestAuthTokenState:
 
     def test_get_auth_headers_returns_bearer_token(self) -> None:
         """有 token 時 get_auth_headers() 應回傳含 Authorization Bearer 的 dict。"""
-        from mcp_buy123_vendor.auth.vendor_login import get_auth_headers, set_tokens_from_login  # noqa: PLC0415
+        from mcp_buy123_vendor.auth.vendor_login import (
+            get_auth_headers,
+            set_tokens_from_login,
+        )
 
         set_tokens_from_login("my-secret-token", None)
         headers = get_auth_headers()
@@ -343,7 +363,10 @@ class TestAuthTokenState:
 
     def test_invalidate_access_token_raises_when_no_refresh(self) -> None:
         """無 refresh_token 時 invalidate_access_token() 應拋出 VendorAuthError。"""
-        from mcp_buy123_vendor.auth.vendor_login import VendorAuthError, invalidate_access_token  # noqa: PLC0415
+        from mcp_buy123_vendor.auth.vendor_login import (
+            VendorAuthError,
+            invalidate_access_token,
+        )
 
         # 設定 access token 但不設 refresh token
         os.environ["VENDOR_ACCESS_TOKEN"] = "some-token"
@@ -356,7 +379,7 @@ class TestAuthTokenState:
 
     def test_invalidate_access_token_refreshes_on_success(self) -> None:
         """invalidate_access_token 在 refresh API 成功時應更新快取中的 access_token。"""
-        from mcp_buy123_vendor.auth.vendor_login import (  # noqa: PLC0415
+        from mcp_buy123_vendor.auth.vendor_login import (
             get_auth_headers,
             invalidate_access_token,
             set_tokens_from_login,
@@ -382,7 +405,11 @@ class TestAuthTokenState:
 
     def test_invalidate_access_token_raises_when_refresh_api_fails(self) -> None:
         """refresh API 回傳非 200 時 invalidate_access_token 應拋出 VendorAuthError。"""
-        from mcp_buy123_vendor.auth.vendor_login import VendorAuthError, invalidate_access_token, set_tokens_from_login  # noqa: PLC0415
+        from mcp_buy123_vendor.auth.vendor_login import (
+            VendorAuthError,
+            invalidate_access_token,
+            set_tokens_from_login,
+        )
 
         set_tokens_from_login("old-access", "expired-refresh")
 
@@ -390,13 +417,12 @@ class TestAuthTokenState:
         fail_response.status_code = 401
         fail_response.json.return_value = {"success": False}
 
-        with patch("requests.post", return_value=fail_response):
-            with pytest.raises(VendorAuthError):
-                invalidate_access_token()
+        with patch("requests.post", return_value=fail_response), pytest.raises(VendorAuthError):
+            invalidate_access_token()
 
     def test_cache_seeded_only_once_from_env(self) -> None:
         """_seed_from_env_locked 應只執行一次（seeded flag 防止重複讀取）。"""
-        import mcp_buy123_vendor.auth.vendor_login as vl  # noqa: PLC0415
+        import mcp_buy123_vendor.auth.vendor_login as vl
 
         os.environ["VENDOR_ACCESS_TOKEN"] = "initial-token"
         # 第一次呼叫 is_authenticated 觸發 seed
@@ -410,7 +436,10 @@ class TestAuthTokenState:
 
     def test_thread_safety_set_tokens(self) -> None:
         """set_tokens_from_login 在多執行緒環境下不應拋出例外。"""
-        from mcp_buy123_vendor.auth.vendor_login import is_authenticated, set_tokens_from_login  # noqa: PLC0415
+        from mcp_buy123_vendor.auth.vendor_login import (
+            is_authenticated,
+            set_tokens_from_login,
+        )
 
         errors: list[Exception] = []
 
@@ -501,35 +530,35 @@ class TestConfigSettings:
 
     def test_settings_re_exports_base_url(self) -> None:
         """mcp_buy123_vendor.config.settings 應重新匯出 BASE_URL 常數。"""
-        from mcp_buy123_vendor.config.settings import BASE_URL  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import BASE_URL
 
         assert isinstance(BASE_URL, str)
         assert BASE_URL.startswith("https://")
 
     def test_settings_re_exports_api_version(self) -> None:
         """mcp_buy123_vendor.config.settings 應重新匯出 API_VERSION 常數。"""
-        from mcp_buy123_vendor.config.settings import API_VERSION  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import API_VERSION
 
         assert isinstance(API_VERSION, str)
         assert len(API_VERSION) > 0
 
     def test_settings_re_exports_default_per_page(self) -> None:
         """mcp_buy123_vendor.config.settings 應重新匯出 DEFAULT_PER_PAGE 常數，且為正整數。"""
-        from mcp_buy123_vendor.config.settings import DEFAULT_PER_PAGE  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import DEFAULT_PER_PAGE
 
         assert isinstance(DEFAULT_PER_PAGE, int)
         assert DEFAULT_PER_PAGE > 0
 
     def test_settings_re_exports_frontend_url(self) -> None:
         """mcp_buy123_vendor.config.settings 應重新匯出 FRONTEND_URL 常數。"""
-        from mcp_buy123_vendor.config.settings import FRONTEND_URL  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import FRONTEND_URL
 
         assert isinstance(FRONTEND_URL, str)
         assert len(FRONTEND_URL) > 0
 
     def test_settings_exports_endpoints_dict(self) -> None:
         """mcp_buy123_vendor.config.settings 應匯出 ENDPOINTS dict，且包含常用端點鍵。"""
-        from mcp_buy123_vendor.config.settings import ENDPOINTS  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import ENDPOINTS
 
         assert isinstance(ENDPOINTS, dict)
         for key in ("me", "items", "products", "common_banks"):
@@ -537,7 +566,7 @@ class TestConfigSettings:
 
     def test_get_url_no_path_params(self) -> None:
         """get_url 在無路徑參數時應回傳完整的 BASE_URL + 版本化路徑。"""
-        from mcp_buy123_vendor.config.settings import API_VERSION, BASE_URL, get_url  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import API_VERSION, BASE_URL, get_url
 
         url = get_url("items")
         expected = f"{BASE_URL}/{API_VERSION}/items"
@@ -545,7 +574,7 @@ class TestConfigSettings:
 
     def test_get_url_with_path_params(self) -> None:
         """get_url 在有路徑參數時應回傳完整展開後的 URL。"""
-        from mcp_buy123_vendor.config.settings import API_VERSION, BASE_URL, get_url  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import API_VERSION, BASE_URL, get_url
 
         url = get_url("item_detail", id=42)
         expected = f"{BASE_URL}/{API_VERSION}/items/42"
@@ -554,7 +583,7 @@ class TestConfigSettings:
 
     def test_get_url_with_multiple_path_params(self) -> None:
         """get_url 應回傳完整展開多個路徑參數後的 URL。"""
-        from mcp_buy123_vendor.config.settings import API_VERSION, BASE_URL, get_url  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import API_VERSION, BASE_URL, get_url
 
         url = get_url("bundle_item_detail", bundle_id=10, item_id=99)
         expected = f"{BASE_URL}/{API_VERSION}/bundles/10/items/99"
@@ -564,7 +593,7 @@ class TestConfigSettings:
 
     def test_get_url_unknown_key_raises(self) -> None:
         """get_url 傳入不存在的 endpoint_key 應拋出 KeyError。"""
-        from mcp_buy123_vendor.config.settings import get_url  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import get_url
 
         with pytest.raises(KeyError):
             get_url("__nonexistent_endpoint__")
@@ -576,14 +605,14 @@ class TestConfigSettings:
         僅提供 bundle_id 而缺少 item_id 時，kwargs 非空會觸發 str.format()，
         因此應拋出 KeyError。
         """
-        from mcp_buy123_vendor.config.settings import get_url  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import get_url
 
         with pytest.raises(KeyError):
             get_url("bundle_item_detail", bundle_id=10)  # 缺少必要的 item_id 路徑參數
 
     def test_get_headers_no_auth_omits_authorization(self) -> None:
         """get_headers(require_auth=False) 不應包含 Authorization 標頭。"""
-        from mcp_buy123_vendor.config.settings import get_headers  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import get_headers
 
         headers = get_headers(require_auth=False)
         assert "Authorization" not in headers
@@ -620,7 +649,7 @@ class TestConfigSettings:
         因此 {id} 原樣保留在回傳的 URL 中。
         若未來決定改為拋出例外，此測試應同步更新。
         """
-        from mcp_buy123_vendor.config.settings import BASE_URL, get_url  # noqa: PLC0415
+        from mcp_buy123_vendor.config.settings import BASE_URL, get_url
 
         url = get_url("item_detail")  # 刻意不傳 id=...
         # 不應拋出例外

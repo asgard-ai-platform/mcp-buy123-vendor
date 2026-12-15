@@ -55,7 +55,7 @@ def check_public_endpoint() -> bool:
     print(f"\nProbing public endpoint {BASE_URL}/v1/common/banks ...")
     try:
         r = requests.get(f"{BASE_URL}/v1/common/banks", timeout=15)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- diagnostic script reports any failure
         print(f"  FAIL: {exc}")
         return False
     print(f"  Status: {r.status_code}")
@@ -75,7 +75,7 @@ def check_login_and_me() -> bool:
         from mcp_buy123_vendor.connectors.rest_client import api_get
 
         result = api_get("me")
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- diagnostic script reports any failure
         print(f"  FAIL: {exc}")
         return False
     data = result.get("data") if isinstance(result, dict) else None

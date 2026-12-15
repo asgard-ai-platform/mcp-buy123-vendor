@@ -1,8 +1,10 @@
 """REST API connector with retry, pagination, and rate limiting."""
 
 import time
+
 import requests
-from mcp_buy123_vendor.config.settings import get_headers, get_url, DEFAULT_PER_PAGE
+
+from mcp_buy123_vendor.config.settings import DEFAULT_PER_PAGE, get_headers, get_url
 
 
 class ServiceAPIError(Exception):

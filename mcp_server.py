@@ -16,7 +16,7 @@ _SRC = Path(__file__).resolve().parent / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from mcp_buy123_vendor.server import main  # noqa: E402
+from mcp_buy123_vendor.server import main
 
 if __name__ == "__main__":
     main()

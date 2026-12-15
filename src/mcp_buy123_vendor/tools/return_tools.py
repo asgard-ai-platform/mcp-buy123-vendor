@@ -6,7 +6,6 @@ Distinct from tools/abnormal_order_tools.py:
   - uncollected cvs  → GET /v1/uncollected-cvs-returns (超商未取退回大表)
 """
 
-from typing import Optional
 
 from pydantic import Field
 
@@ -18,17 +17,17 @@ from mcp_buy123_vendor.connectors.rest_client import api_get
 def list_returns(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     size: int = Field(default=20, description="每頁筆數"),
-    return_type: Optional[str] = Field(
+    return_type: str | None = Field(
         default=None,
         description="退貨單類型: pre-shipment / vendor-assigned / cancelled / abnormal",
     ),
-    delivery_type: Optional[str] = Field(
+    delivery_type: str | None = Field(
         default=None,
         description="配送方式: fme / 711 / home-delivery / fme-cold",
     ),
-    order_id: Optional[str] = Field(default=None, description="訂單 ID"),
-    product_id: Optional[str] = Field(default=None, description="商品 ID"),
-    product_name: Optional[str] = Field(default=None, description="商品名稱 (模糊搜尋)"),
+    order_id: str | None = Field(default=None, description="訂單 ID"),
+    product_id: str | None = Field(default=None, description="商品 ID"),
+    product_name: str | None = Field(default=None, description="商品名稱 (模糊搜尋)"),
 ) -> dict:
     """退貨大表 (GET /v1/returns)."""
     params: dict = {"page": page, "size": size}
@@ -48,18 +47,18 @@ def list_returns(
 def list_uncollected_cvs_returns(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     size: int = Field(default=20, description="每頁筆數"),
-    cvs_type: Optional[str] = Field(
+    cvs_type: str | None = Field(
         default=None,
         description=(
             "CVS 類型: 711-b2c / 711-c2c / 711-c2c-vendor-uncollected / "
             "fme-b2c / fme-b2c-cold / fme-c2c / fme-c2c-vendor-uncollected"
         ),
     ),
-    start_date: Optional[str] = Field(default=None, description="開始日期 YYYY-MM-DD"),
-    end_date: Optional[str] = Field(default=None, description="結束日期 YYYY-MM-DD"),
-    order_id: Optional[str] = Field(default=None, description="訂單 ID"),
-    product_id: Optional[str] = Field(default=None, description="商品 ID"),
-    product_name: Optional[str] = Field(default=None, description="商品名稱 (模糊搜尋)"),
+    start_date: str | None = Field(default=None, description="開始日期 YYYY-MM-DD"),
+    end_date: str | None = Field(default=None, description="結束日期 YYYY-MM-DD"),
+    order_id: str | None = Field(default=None, description="訂單 ID"),
+    product_id: str | None = Field(default=None, description="商品 ID"),
+    product_name: str | None = Field(default=None, description="商品名稱 (模糊搜尋)"),
 ) -> dict:
     """超商未取退回大表 (GET /v1/uncollected-cvs-returns)."""
     params: dict = {"page": page, "size": size}
