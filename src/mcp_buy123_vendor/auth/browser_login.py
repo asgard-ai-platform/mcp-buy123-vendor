@@ -43,7 +43,7 @@ def _best_effort_fill(page, value: str, selectors: list[str]) -> bool:
                 continue
             locator.fill(value, timeout=2000)
             return True
-        except Exception:
+        except Exception:  # noqa: BLE001,S112 -- best-effort: any failure means try the next selector
             continue
     return False
 
@@ -73,7 +73,7 @@ def browser_login(*, write_env: bool = True) -> LoginResult:
 
     if write_env:
         try:
-            from dotenv import set_key  # noqa: F401 — early check
+            from dotenv import set_key
         except ImportError as e:
             raise BrowserLoginError(
                 "python-dotenv not installed. Run: pip install -e '.'"
@@ -150,7 +150,7 @@ def browser_login(*, write_env: bool = True) -> LoginResult:
         status = response.status
         try:
             body = response.json()
-        except Exception:
+        except Exception:  # noqa: BLE001 -- non-JSON response; fall back to raw text
             body = {"raw": response.text()[:500]}
 
         browser.close()

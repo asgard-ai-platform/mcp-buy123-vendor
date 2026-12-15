@@ -1,6 +1,5 @@
 """Tools for vendor abnormal (return) order queries."""
 
-from typing import Optional
 
 from pydantic import Field
 
@@ -12,11 +11,11 @@ from mcp_buy123_vendor.connectors.rest_client import api_get
 def list_abnormal_orders(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     size: int = Field(default=20, description="每頁筆數"),
-    type: Optional[str] = Field(default=None, description="異常類型"),
-    is_processed: Optional[bool] = Field(default=None, description="是否已處理"),
-    order_id: Optional[str] = Field(default=None, description="訂單 ID"),
-    product_id: Optional[str] = Field(default=None, description="商品 ID"),
-    product_name: Optional[str] = Field(default=None, description="商品名稱 (模糊搜尋)"),
+    type: str | None = Field(default=None, description="異常類型"),
+    is_processed: bool | None = Field(default=None, description="是否已處理"),
+    order_id: str | None = Field(default=None, description="訂單 ID"),
+    product_id: str | None = Field(default=None, description="商品 ID"),
+    product_name: str | None = Field(default=None, description="商品名稱 (模糊搜尋)"),
 ) -> dict:
     """列出異常訂單 (GET /v1/abnormal-orders)."""
     params: dict = {"page": page, "size": size}

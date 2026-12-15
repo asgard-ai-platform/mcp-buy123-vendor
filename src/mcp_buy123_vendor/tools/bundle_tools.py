@@ -1,6 +1,5 @@
 """Tools for vendor bundle (方案) queries."""
 
-from typing import Optional
 
 from pydantic import Field
 
@@ -12,10 +11,10 @@ from mcp_buy123_vendor.connectors.rest_client import api_get
 def list_bundles(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     page_size: int = Field(default=20, description="每頁筆數"),
-    sort_field: Optional[str] = Field(default=None, description="排序欄位"),
-    sort_order: Optional[str] = Field(default=None, description="排序方式 (asc / desc)"),
-    name: Optional[str] = Field(default=None, description="商品名稱 (模糊搜尋)"),
-    category_id: Optional[str] = Field(default=None, description="商品類別 ID"),
+    sort_field: str | None = Field(default=None, description="排序欄位"),
+    sort_order: str | None = Field(default=None, description="排序方式 (asc / desc)"),
+    name: str | None = Field(default=None, description="商品名稱 (模糊搜尋)"),
+    category_id: str | None = Field(default=None, description="商品類別 ID"),
 ) -> dict:
     """取得商品方案列表 (GET /v1/bundles)."""
     params: dict = {"page": page, "page_size": page_size}
@@ -41,7 +40,7 @@ def get_bundle(
 @mcp.tool()
 def list_bundle_items(
     bundle_id: str = Field(description="方案 ID"),
-    bundle_version: Optional[int] = Field(default=None, description="方案版本"),
+    bundle_version: int | None = Field(default=None, description="方案版本"),
 ) -> dict:
     """取得方案商品選項列表 (GET /v1/bundles/{bundle_id}/items)."""
     params = {}
@@ -58,8 +57,8 @@ def list_bundle_items(
 def get_bundle_item(
     bundle_id: str = Field(description="方案 ID"),
     item_id: str = Field(description="方案商品選項 ID"),
-    bundle_version: Optional[int] = Field(default=None, description="方案版本"),
-    item_version: Optional[int] = Field(default=None, description="選項版本"),
+    bundle_version: int | None = Field(default=None, description="方案版本"),
+    item_version: int | None = Field(default=None, description="選項版本"),
 ) -> dict:
     """取得單一方案商品選項 (GET /v1/bundles/{bundle_id}/items/{item_id})."""
     params = {}

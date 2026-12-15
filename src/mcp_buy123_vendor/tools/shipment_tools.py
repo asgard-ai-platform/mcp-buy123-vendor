@@ -1,6 +1,5 @@
 """Tools for vendor shipment queries (廠商出貨 / 超取 / 宅配)."""
 
-from typing import Optional
 
 from pydantic import Field
 
@@ -15,12 +14,12 @@ def list_shipments(
     ),
     page: int = Field(default=1, description="頁碼 (1-based)"),
     size: int = Field(default=20, description="每頁筆數"),
-    product_name: Optional[str] = Field(default=None, description="商品名稱 (模糊搜尋)"),
-    vendor_sku: Optional[str] = Field(default=None, description="供應商 SKU"),
-    product_id: Optional[str] = Field(default=None, description="商品 ID"),
-    start_date: Optional[str] = Field(default=None, description="開始日期 YYYY-MM-DD"),
-    end_date: Optional[str] = Field(default=None, description="結束日期 YYYY-MM-DD"),
-    shipping_type: Optional[str] = Field(
+    product_name: str | None = Field(default=None, description="商品名稱 (模糊搜尋)"),
+    vendor_sku: str | None = Field(default=None, description="供應商 SKU"),
+    product_id: str | None = Field(default=None, description="商品 ID"),
+    start_date: str | None = Field(default=None, description="開始日期 YYYY-MM-DD"),
+    end_date: str | None = Field(default=None, description="結束日期 YYYY-MM-DD"),
+    shipping_type: str | None = Field(
         default=None, description="出貨類型: normal / express / preorder"
     ),
 ) -> dict:
@@ -46,14 +45,14 @@ def list_cvs_shipment_details(
     ),
     page: int = Field(default=1, description="頁碼 (1-based)"),
     limit: int = Field(default=20, description="每頁筆數"),
-    product_id: Optional[str] = Field(default=None, description="商品 ID"),
-    product_name: Optional[str] = Field(default=None, description="商品名稱"),
-    is_shipped: Optional[str] = Field(
+    product_id: str | None = Field(default=None, description="商品 ID"),
+    product_name: str | None = Field(default=None, description="商品名稱"),
+    is_shipped: str | None = Field(
         default=None, description="是否已出貨: 'true' / 'false'"
     ),
-    start_date: Optional[str] = Field(default=None, description="開始日期 YYYY-MM-DD"),
-    end_date: Optional[str] = Field(default=None, description="結束日期 YYYY-MM-DD"),
-    shipping_type: Optional[str] = Field(
+    start_date: str | None = Field(default=None, description="開始日期 YYYY-MM-DD"),
+    end_date: str | None = Field(default=None, description="結束日期 YYYY-MM-DD"),
+    shipping_type: str | None = Field(
         default=None, description="出貨類型: normal / express / preorder"
     ),
 ) -> dict:
@@ -76,9 +75,9 @@ def list_cvs_shipment_details(
 def list_home_delivery_shipment_details(
     page: int = Field(default=1, description="頁碼 (1-based)"),
     size: int = Field(default=20, description="每頁筆數"),
-    product_id: Optional[str] = Field(default=None, description="商品 ID"),
-    product_name: Optional[str] = Field(default=None, description="商品名稱"),
-    is_shipped: Optional[str] = Field(
+    product_id: str | None = Field(default=None, description="商品 ID"),
+    product_name: str | None = Field(default=None, description="商品名稱"),
+    is_shipped: str | None = Field(
         default=None, description="是否已出貨: 'true' / 'false'"
     ),
 ) -> dict:

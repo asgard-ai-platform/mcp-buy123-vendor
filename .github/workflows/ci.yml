@@ -18,7 +18,7 @@ jobs:
       - run: uv venv --clear
 
       # 非 editable 安裝：避免產生 egg-info / build metadata
-      - run: uv pip install . ruff pytest
+      - run: uv pip install . ruff==0.17.7 pytest
 
       # 靜態檢查：ruff lint（不修改檔案）
       - run: uv run ruff check .

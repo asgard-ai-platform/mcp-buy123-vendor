@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """E2E 整合測試：對 live API 呼叫每個已註冊的 MCP tool 一次。
 
 /common/* 工具不需要 auth；其餘工具需要環境變數中有效的
@@ -26,19 +25,18 @@ pytestmark = pytest.mark.skipif(
 )
 
 # 確保 src/ 在 sys.path 中，讓 mcp_buy123_vendor.* 可解析
-import _src_bootstrap  # noqa: F401,E402
-
-import mcp_buy123_vendor.tools.abnormal_order_tools as abnormal_order_tools  # noqa: E402
-import mcp_buy123_vendor.tools.auth_tools as auth_tools  # noqa: E402
-import mcp_buy123_vendor.tools.bundle_tools as bundle_tools  # noqa: E402
-import mcp_buy123_vendor.tools.channel_tools as channel_tools  # noqa: E402
-import mcp_buy123_vendor.tools.common_tools as common_tools  # noqa: E402
-import mcp_buy123_vendor.tools.inventory_tools as inventory_tools  # noqa: E402
-import mcp_buy123_vendor.tools.return_tools as return_tools  # noqa: E402
-import mcp_buy123_vendor.tools.shipment_tools as shipment_tools  # noqa: E402
-
-from mcp_buy123_vendor.app import mcp  # noqa: E402
-
+import _src_bootstrap  # noqa: F401
+from mcp_buy123_vendor.app import mcp
+from mcp_buy123_vendor.tools import (
+    abnormal_order_tools,
+    auth_tools,
+    bundle_tools,
+    channel_tools,
+    common_tools,
+    inventory_tools,
+    return_tools,
+    shipment_tools,
+)
 
 # ── 輔助函式 ──────────────────────────────────────────────────────────────────
 
@@ -220,7 +218,7 @@ class TestMcpToolRegistrationLive:
 
 def _main() -> None:
     """直接以 python 執行時的 smoke-test 入口（保留向下相容）。"""
-    if not os.environ.get("BUY123_RUN_LIVE_TESTS") == "1":
+    if os.environ.get("BUY123_RUN_LIVE_TESTS") != "1":
         print(
             "Live integration tests are opt-in.\n"
             "Set BUY123_RUN_LIVE_TESTS=1 to enable."

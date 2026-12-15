@@ -5,7 +5,6 @@ reCAPTCHA; it updates the in-process token cache AND writes to .env so
 subsequent MCP restarts already have valid tokens.
 """
 
-from typing import Optional
 
 from pydantic import Field
 
@@ -21,7 +20,7 @@ def get_current_user() -> dict:
 
 @mcp.tool()
 def get_my_menu(
-    mock: Optional[int] = Field(default=None, description="是否為測試 (1 = 測試資料)"),
+    mock: int | None = Field(default=None, description="是否為測試 (1 = 測試資料)"),
 ) -> dict:
     """取得供應商使用者選單 (GET /v1/auth/me/menu)."""
     params = {}
@@ -77,7 +76,7 @@ def vendor_login() -> dict:
     from mcp_buy123_vendor.auth.browser_login import BrowserLoginError, browser_login
     from mcp_buy123_vendor.auth.vendor_login import set_tokens_from_login
 
-    # FastMCP runs the server on an asyncio event loop, and Playwright's sync
+    # MCPServer runs the server on an asyncio event loop, and Playwright's sync
     # API refuses to run inside one ("Please use the Async API instead"). Punt
     # the Playwright call onto a worker thread — that thread has no running
     # loop, so sync_playwright() is happy. Same pattern as

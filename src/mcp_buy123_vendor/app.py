@@ -1,3 +1,3 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
-mcp = FastMCP("buy123-vendor")
+mcp = MCPServer("buy123-vendor")
