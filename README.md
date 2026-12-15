@@ -1,4 +1,14 @@
-# mcp-buy123-vendor
+# MCP Buy123 Vendor
+
+[![PyPI version](https://img.shields.io/pypi/v/mcp-buy123-vendor)](https://pypi.org/project/mcp-buy123-vendor/)
+[![Python versions](https://img.shields.io/pypi/pyversions/mcp-buy123-vendor)](https://pypi.org/project/mcp-buy123-vendor/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub stars](https://img.shields.io/github/stars/asgard-ai-platform/mcp-buy123-vendor)](https://github.com/asgard-ai-platform/mcp-buy123-vendor/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/asgard-ai-platform/mcp-buy123-vendor)](https://github.com/asgard-ai-platform/mcp-buy123-vendor/issues)
+[![GitHub last commit](https://img.shields.io/github/last-commit/asgard-ai-platform/mcp-buy123-vendor)](https://github.com/asgard-ai-platform/mcp-buy123-vendor/commits/main)
+[![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
+
+[繁體中文](README.zh-TW.md)
 
 `mcp-buy123-vendor` is an open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for the buy123 vendor portal. It gives AI clients such as Claude Desktop, Claude Code, and other MCP-compatible agents read-only tools for querying vendor operations data, including orders, returns, shipments, products, bundles, channels, inventory, permissions, and vendor profile records.
 
@@ -8,9 +18,7 @@ This project is useful when you want an AI assistant to inspect buy123 vendor da
 >
 > **Unofficial project**: This repository is community-maintained and is not an official product of, or endorsed by, buy123.
 
-Traditional Chinese documentation is available in [README.zh-TW.md](README.zh-TW.md).
-
-## Highlights
+## What This Does
 
 - MCP server for buy123 vendor portal data access
 - Read-only query tools for vendor operations workflows
@@ -18,13 +26,17 @@ Traditional Chinese documentation is available in [README.zh-TW.md](README.zh-TW
 - Interactive on-demand login flow with local token storage
 - Offline unit test suite for safe local development
 
-## Provided Tools
+## Tools (61)
 
-**59 AI-callable tools** — all query-only. Every tool returns the upstream API response envelope: `{ success, msg, data, pagination? }`.
+**61 AI-callable tools** — all query-only, read-only access to the vendor portal (the two authentication helpers only manage the local login session). Every tool returns the upstream API response envelope: `{ success, msg, data, pagination? }`.
 
 ### General Enumerations (no login required — 14 tools)
 
 `list_banks`, `list_bundle_types`, `list_bundle_delivery_notes`, `list_bundle_delivery_statuses`, `list_delivery_types`, `list_packaging_types`, `list_invoice_types`, `list_product_statuses`, `list_event_product_statuses`, `list_gross_profit_statuses`, `list_review_statuses`, `list_announcement_notify_levels`, `list_announcement_notify_scopes`, `list_announcement_notify_types`
+
+### Authentication Tools (2)
+
+`auth_status` reports whether the MCP currently has a usable vendor access token; `vendor_login` opens a Chromium window so you can log in to the vendor frontend.
 
 ### Query Tools (login required — 45 tools)
 
@@ -48,7 +60,7 @@ Traditional Chinese documentation is available in [README.zh-TW.md](README.zh-TW
 - Excel or other binary file downloads
 - Shipping label printing
 
-## Usage
+## Quick Start
 
 ### Requirements
 
@@ -56,6 +68,14 @@ Traditional Chinese documentation is available in [README.zh-TW.md](README.zh-TW
 - A legitimate vendor account on the buy123 platform
 
 ### Install
+
+```bash
+pip install mcp-buy123-vendor
+```
+
+The `mcp-buy123-vendor` console script starts the MCP server; `mcp-buy123-vendor-login` runs the Playwright login helper (needs the `auth` extra: `pip install "mcp-buy123-vendor[auth]"`).
+
+To work from source instead:
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-buy123-vendor.git
@@ -68,15 +88,35 @@ cp .env.example .env
 # Edit .env and fill in your vendor credentials
 ```
 
-### Run as an MCP Server
+Run the server from source:
 
 ```bash
 ./.venv/bin/python mcp_server.py
 ```
 
-### Claude Desktop Configuration
+### Use with Claude Code
 
-Edit `~/Library/Application Support/Claude/claude_desktop_config.json` and replace `<PROJECT_DIR>` with the absolute path to this project:
+```bash
+claude mcp add --transport stdio buy123-vendor -- mcp-buy123-vendor
+```
+
+If you clone the repo, a `.mcp.json` is included at the project root, and running `claude` from this directory picks it up automatically.
+
+### Use with Claude Desktop
+
+Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "buy123-vendor": {
+      "command": "mcp-buy123-vendor"
+    }
+  }
+}
+```
+
+When running from a source checkout, replace `<PROJECT_DIR>` with the absolute path to this project:
 
 ```json
 {
@@ -90,10 +130,6 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` and repla
 ```
 
 Restart Claude Desktop. The `buy123-vendor` server should appear as running under Settings → Developer.
-
-### Claude Code CLI
-
-A `.mcp.json` is included at the project root. Running `claude` from this directory will pick it up automatically.
 
 ### Authentication
 
@@ -123,4 +159,4 @@ See `.env.example` for all configurable fields. The authentication token is mana
 
 ## License
 
-See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
