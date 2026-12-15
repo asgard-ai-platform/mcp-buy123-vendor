@@ -1,4 +1,6 @@
-# mcp-buy123-vendor
+# MCP Buy123 Vendor
+
+[English](README.md)
 
 `mcp-buy123-vendor` 是針對 buy123 供應商後台的開源 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 伺服器。它讓 Claude Desktop、Claude Code 與其他相容 MCP 的 AI 客戶端，能以唯讀工具查詢供應商營運資料，包含訂單、退貨、出貨、商品、組合商品、通路、庫存、權限與供應商基本資料。
 
@@ -8,8 +10,6 @@
 >
 > **非官方專案**：本倉庫由社群維護，並非 buy123 官方產品，也不代表 buy123 官方背書。
 
-英文文件請參閱 [README.md](README.md)。
-
 ## 特色
 
 - buy123 供應商後台資料查詢用 MCP server
@@ -18,15 +18,19 @@
 - 互動式按需登入，token 僅儲存在本機
 - 離線單元測試，方便安全地本機開發
 
-## 提供的工具
+## 工具（61）
 
-**59 個 AI 可呼叫工具** — 全部為唯讀查詢。所有工具均回傳上游 API 的回應封包：`{ success, msg, data, pagination? }`。
+**61 個 AI 可呼叫工具**，全部皆為對供應商後台的唯讀查詢（兩個驗證輔助工具只管理本機登入工作階段）。所有工具均回傳上游 API 的回應封包：`{ success, msg, data, pagination? }`。
 
-### 通用列舉（無需登入 — 14 個工具）
+### 通用列舉（無需登入，共 14 個）
 
 `list_banks`、`list_bundle_types`、`list_bundle_delivery_notes`、`list_bundle_delivery_statuses`、`list_delivery_types`、`list_packaging_types`、`list_invoice_types`、`list_product_statuses`、`list_event_product_statuses`、`list_gross_profit_statuses`、`list_review_statuses`、`list_announcement_notify_levels`、`list_announcement_notify_scopes`、`list_announcement_notify_types`
 
-### 查詢工具（需登入 — 45 個工具）
+### 驗證工具（2）
+
+`auth_status` 回報 MCP 目前是否持有可用的供應商 access token；`vendor_login` 會開啟 Chromium 視窗，讓你登入供應商前台。
+
+### 查詢工具（需登入，共 45 個）
 
 | 類別 | 工具 |
 |------|------|
@@ -37,9 +41,9 @@
 | 通路 | `list_channels`、`list_channel_products` |
 | 庫存 | `list_item_option_inventories` |
 | 出貨 | `list_shipments`、`list_cvs_shipment_details`、`list_home_delivery_shipment_details` |
+| 權限管理 | `list_vendor_actions`、`list_vendor_roles`、`list_vendor_role_actions` |
 | 供應商管理 | `get_vendor`、`get_vendor_profile`、`list_vendor_attachments`、`list_vendor_categories`、`check_vendor_tax_number`、`get_vendor_return_address`、`list_vendor_store_pickup_return_dc`、`list_vendor_store_pickup_return_mode`、`list_vendor_store_pickups`、`get_vendor_store_pickup`、`list_vendor_users`、`check_vendor_user_email` |
 | 商品管理 | `list_item_selection`、`list_items`、`get_item`、`list_item_history`、`list_item_options`、`list_item_options_selection`、`list_products`、`get_product`、`list_product_annotation_logs`、`list_product_bundle_prices`、`list_product_bundles`、`list_product_versions`、`list_commodity_categories`、`get_template_category_form` |
-| 權限管理 | `list_vendor_actions`、`list_vendor_roles`、`list_vendor_role_actions` |
 
 ### 不支援的功能
 
@@ -48,7 +52,7 @@
 - Excel 或其他二進位檔案下載
 - 出貨標籤列印
 
-## 使用方式
+## 快速開始
 
 ### 環境需求
 
@@ -58,6 +62,14 @@
 ### 安裝
 
 ```bash
+pip install mcp-buy123-vendor
+```
+
+`mcp-buy123-vendor` 這個 console script 會啟動 MCP server；`mcp-buy123-vendor-login` 則執行 Playwright 登入輔助工具（需要 `auth` extra：`pip install "mcp-buy123-vendor[auth]"`）。
+
+若要改從原始碼執行：
+
+```bash
 git clone https://github.com/asgard-ai-platform/mcp-buy123-vendor.git
 cd mcp-buy123-vendor
 
@@ -65,18 +77,38 @@ python3 -m venv .venv
 ./.venv/bin/pip install -e .
 
 cp .env.example .env
-# 編輯 .env 並填入您的供應商憑證
+# Edit .env and fill in your vendor credentials
 ```
 
-### 啟動 MCP 伺服器
+從原始碼啟動 server：
 
 ```bash
 ./.venv/bin/python mcp_server.py
 ```
 
-### Claude Desktop 設定
+### 搭配 Claude Code 使用
 
-編輯 `~/Library/Application Support/Claude/claude_desktop_config.json`，將 `<PROJECT_DIR>` 替換為本專案的絕對路徑：
+```bash
+claude mcp add --transport stdio buy123-vendor -- mcp-buy123-vendor
+```
+
+若你 clone 了本專案，專案根目錄已附有 `.mcp.json`，在此目錄執行 `claude` 時會自動載入。
+
+### 搭配 Claude Desktop 使用
+
+編輯 `~/Library/Application Support/Claude/claude_desktop_config.json`：
+
+```json
+{
+  "mcpServers": {
+    "buy123-vendor": {
+      "command": "mcp-buy123-vendor"
+    }
+  }
+}
+```
+
+若從原始碼執行，請將 `<PROJECT_DIR>` 替換為本專案的絕對路徑：
 
 ```json
 {
@@ -90,10 +122,6 @@ cp .env.example .env
 ```
 
 重新啟動 Claude Desktop 後，`buy123-vendor` 伺服器應出現在「設定 → 開發者」中並顯示為執行中。
-
-### Claude Code CLI
-
-專案根目錄已包含 `.mcp.json`。在此目錄執行 `claude` 時會自動載入設定。
 
 ### 驗證機制
 
@@ -123,4 +151,4 @@ cp .env.example .env
 
 ## 授權
 
-請參閱 [LICENSE](LICENSE)。
+MIT。詳見 [LICENSE](LICENSE)。
